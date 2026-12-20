@@ -9,6 +9,7 @@
     private const string DateFormat = "dd.MM.yyyy HH:mm";
     private const string DoneCommand = "done";
     private const string DeleteCommand = "delete";
+    private const string UpdateCommand = "update";
 
     private const string HelpCommand = "help";
     private const string ProfileCommand = "profile";
@@ -75,6 +76,9 @@
 	    case DeleteCommand:
                 DeleteTodo(arguments);
                 break;
+	    case UpdateCommand:
+                UpdateTodo(arguments);
+                break;
             default:
                 Console.WriteLine("Неизвестная команда. Введите help");
                 break;
@@ -102,6 +106,7 @@
         Console.WriteLine("view - показать все задачи");
 	Console.WriteLine("done <индекс> - отметить задачу выполненной");
 	Console.WriteLine("delete <индекс> - удалить задачу");
+	Console.WriteLine("update <индекс> \"новый тест\" - изменить задачу");
         Console.WriteLine("exit - выход");
     }
 
@@ -171,6 +176,26 @@
         statuses[todoCount] = false;
         dates[todoCount] = default;
         Console.WriteLine("Задача удалена");
+    }
+
+    static void UpdateTodo(string arguments)
+    {
+        string[] parts = arguments.Split(' ', 2);
+        if (!TryParseIndex(parts[0], out int index))
+        {
+            return;
+        }
+
+        string? newText = ExtractQuotedText(parts.Length > 1 ? parts[1] : "");
+        if (newText == null)
+        {
+            Console.WriteLine("Формат: update <индекс> \"новый текст\"");
+            return;
+        }
+
+        todos[index] = newText;
+        dates[index] = DateTime.Now;
+        Console.WriteLine("Задача обновлена");
     }
 
     static bool TryParseIndex(string text, out int index)
