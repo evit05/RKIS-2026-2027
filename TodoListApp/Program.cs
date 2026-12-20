@@ -46,6 +46,7 @@ class Program
     private const int StatusWidth = 14;
     private const int DateWidth = 16;
     private const string ColumnSeparator = " | ";
+    private const int MinBirthYear = 1900;
 
     static void Main()
     {
@@ -111,15 +112,53 @@ class Program
 
     static void ReadProfile()
     {
-        Console.Write("Введите имя: ");
-        firstName = Console.ReadLine() ?? "";
-        Console.Write("Введите фамилию: ");
-        lastName = Console.ReadLine() ?? "";
-        Console.Write("Введите год рождения: ");
-        birthYear = int.Parse(Console.ReadLine() ?? "0");
+        firstName = ReadNonEmptyLine("Введите имя: ");
+        lastName = ReadNonEmptyLine("Введите фамилию: ");
+        birthYear = ReadBirthYear("Введите год рождения: ");
 
         int age = DateTime.Now.Year - birthYear;
         Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+    }
+
+    static string ReadNonEmptyLine(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string? line = Console.ReadLine();
+            if (line == null)
+            {
+                return "";
+            }
+
+            if (!string.IsNullOrWhiteSpace(line))
+            {
+                return line.Trim();
+            }
+
+            Console.WriteLine("Значение не может быть пустым");
+        }
+    }
+
+    static int ReadBirthYear(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string? line = Console.ReadLine();
+            if (line == null)
+            {
+                return 0;
+            }
+
+            if (int.TryParse(line.Trim(), out int year)
+                && year >= MinBirthYear && year <= DateTime.Now.Year)
+            {
+                return year;
+            }
+
+            Console.WriteLine("Введите корректный год рождения");
+        }
     }
 
     static void ShowHelp()
@@ -256,8 +295,13 @@ class Program
         return row;
     }
 
-    static string ShortenText(string text)
+    static string ShortenText(string? text)
     {
+        if (text == null)
+        {
+            return "";
+        }
+
         string singleLine = text.Replace(' ', ' ');
         if (singleLine.Length > MaxViewLength)
         {
@@ -333,9 +377,13 @@ class Program
         Console.WriteLine($"Изменена: {dates[index].ToString(DateFormat)}");
     }
 
-    static bool TryParseIndex(string text, out int index)
+    static bool TryParseIndex(string? text, out int index)
     {
-        if (int.TryParse(text, out index) && index >= 0 && index < todoCount)
+        index = -1;
+
+        if (!string.IsNullOrWhiteSpace(text)
+            && int.TryParse(text.Trim(), out index)
+            && index >= 0 && index < todoCount)
         {
             return true;
         }
