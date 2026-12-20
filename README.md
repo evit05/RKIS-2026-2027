@@ -23,3 +23,12 @@ HelpCommand, ExitCommand, ErrorCommand).
 Статический класс CommandParser разбирает строку, создаёт нужную команду
 и передаёт ей TodoList или Profile.
 Main читает строку, вызывает CommandParser.Parse() и выполняет Execute().
+
+Данные сохраняются в папке data рядом с программой:
+- profile.txt - имя, фамилия и год рождения;
+- todo.csv - задачи в формате Index;Text;IsDone;LastUpdate.
+
+Класс FileManager содержит методы EnsureDataDirectory, SaveProfile,
+LoadProfile, SaveTodos и LoadTodos. При запуске данные загружаются, если
+файлов нет - создаются новые. После add, done, update, delete задачи
+автоматически сохраняются. Текст с ; и переносами строк экранируется.
