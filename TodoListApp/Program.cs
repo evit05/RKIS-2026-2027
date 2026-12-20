@@ -1,4 +1,5 @@
-﻿class Program
+﻿using System.Text;
+class Program
 {
     private const int InitialCapacity = 2;
     private const int ExpandFactor = 2;
@@ -26,9 +27,29 @@
     private static DateTime[] dates = new DateTime[InitialCapacity];
     private static int todoCount;
 
+    private const string MultilineFlag = "--multiline";
+    private const char MultilineShortFlag = 'm';
+    private const string IndexFlag = "--index";
+    private const char IndexShortFlag = 'i';
+    private const string StatusFlag = "--status";
+    private const char StatusShortFlag = 's';
+    private const string DateFlag = "--update-date";
+    private const char DateShortFlag = 'd';
+    private const string AllFlag = "--all";
+    private const char AllShortFlag = 'a';
+    private const string MultilineEnd = "!end";
+    private const string ReadCommand = "read";
+
+    private const int MaxViewLength = 30;
+    private const int IndexWidth = 6;
+    private const int TextWidth = MaxViewLength + 3;
+    private const int StatusWidth = 14;
+    private const int DateWidth = 16;
+    private const string ColumnSeparator = " | ";
+
     static void Main()
     {
-        Console.WriteLine("Работу выполнили Иванов и Петров");
+        Console.WriteLine("Работу выполнили два аккаунта Ушакова");
         ReadProfile();
         Console.WriteLine("Введите help, чтобы увидеть список команд");
 
@@ -236,5 +257,24 @@
             return null;
         }
         return parts[1];
+    }
+
+    static bool HasFlag(string arguments, string longFlag, char shortFlag)
+    {
+        string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        foreach (string token in tokens)
+        {
+            if (token == longFlag)
+            {
+                return true;
+            }
+
+            bool isShortGroup = token.StartsWith("-") && !token.StartsWith("--");
+            if (isShortGroup && token.Contains(shortFlag))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }
