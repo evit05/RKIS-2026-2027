@@ -100,6 +100,9 @@ class Program
 	    case UpdateCommand:
                 UpdateTodo(arguments);
                 break;
+	    case ReadCommand:
+                ReadTodo(arguments);
+                break;
             default:
                 Console.WriteLine("Неизвестная команда. Введите help");
                 break;
@@ -311,6 +314,20 @@ class Program
         todos[index] = newText;
         dates[index] = DateTime.Now;
         Console.WriteLine("Задача обновлена");
+    }
+
+    static void ReadTodo(string arguments)
+    {
+        if (!TryParseIndex(arguments.Trim(), out int index))
+        {
+            return;
+        }
+
+        string statusText = statuses[index] ? DoneText : NotDoneText;
+        Console.WriteLine($"Задача {index}:");
+        Console.WriteLine(todos[index]);
+        Console.WriteLine($"Статус: {statusText}");
+        Console.WriteLine($"Изменена: {dates[index].ToString(DateFormat)}");
     }
 
     static bool TryParseIndex(string text, out int index)
