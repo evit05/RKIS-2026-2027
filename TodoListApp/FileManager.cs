@@ -4,6 +4,9 @@ static class FileManager
 {
     private const char CsvSeparator = ';';
     private const string DateFormat = "yyyy-MM-ddTHH:mm:ss";
+    private const char QuoteChar = (char)34;
+    private const char BackslashChar = (char)92;
+    private const char NewLineChar = (char)10;
 
     public static void EnsureDataDirectory(string dirPath)
     {
@@ -34,7 +37,12 @@ static class FileManager
         }
 
         string[] lines = File.ReadAllLines(filePath);
-        if (lines.Length < 3 || !int.TryParse(lines[2].Trim(), out int birthYear))
+        if (lines.Length < 3)
+        {
+            return null;
+        }
+
+        if (!int.TryParse(lines[2].Trim(), out int birthYear))
         {
             return null;
         }
@@ -50,9 +58,9 @@ static class FileManager
         for (int i = 0; i < todos.Count; i++)
         {
             TodoItem item = todos[i];
-            string isDone = item.IsDone ? "true" : "false";
+            string status = item.Status.ToString();
             string date = item.LastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture);
-            lines[i] = $"{i}{CsvSeparator}{EscapeCsv(item.Text)}{CsvSeparator}{isDone}{CsvSeparator}{date}";
+            lines[i] = $"{i}{CsvSeparator}{EscapeCsv(item.Text)}{CsvSeparator}{status}{CsvSeparator}{date}";
         }
 
         File.WriteAllLines(filePath, lines);
@@ -99,10 +107,15 @@ static class FileManager
         }
 
         string text = UnescapeCsv(line.Substring(first + 1, prev - first - 1));
-        string doneText = line.Substring(prev + 1, last - prev - 1);
+        string statusText = ConvertLegacyStatus(line.Substring(prev + 1, last - prev - 1));
         string dateText = line.Substring(last + 1);
 
-        if (!bool.TryParse(doneText, out bool isDone))
+        TodoStatus status;
+        try
+        {
+            status = Enum.Parse<TodoStatus>(statusText);
+        }
+        catch (ArgumentException)
         {
             return null;
         }
@@ -113,12 +126,23 @@ static class FileManager
             return null;
         }
 
-        return new TodoItem(text, isDone, lastUpdate);
+        return new TodoItem(text, status, lastUpdate);
     }
 
-    private const char QuoteChar = (char)34;
-    private const char BackslashChar = (char)92;
-    private const char NewLineChar = (char)10;
+    private static string ConvertLegacyStatus(string statusText)
+    {
+        if (statusText == "true")
+        {
+            return nameof(TodoStatus.Completed);
+        }
+
+        if (statusText == "false")
+        {
+            return nameof(TodoStatus.NotStarted);
+        }
+
+        return statusText;
+    }
 
     private static string EscapeCsv(string text)
     {

@@ -1,35 +1,28 @@
 class TodoItem
 {
     private const int ShortTextLength = 30;
-    private const string DoneText = "Выполнена";
-    private const string NotDoneText = "Не выполнена";
     private const string DateFormat = "dd.MM.yyyy HH:mm";
 
     public string Text { get; private set; }
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
     public DateTime LastUpdate { get; private set; }
 
-    public TodoItem(string text)
+    public TodoItem(string text) : this(text, TodoStatus.NotStarted, DateTime.Now)
     {
-        ArgumentNullException.ThrowIfNull(text);
-
-        Text = text;
-        IsDone = false;
-        LastUpdate = DateTime.Now;
     }
 
-    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+    public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
         ArgumentNullException.ThrowIfNull(text);
 
         Text = text;
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 
@@ -53,7 +46,15 @@ class TodoItem
 
     public string GetStatusText()
     {
-        return IsDone ? DoneText : NotDoneText;
+        return Status switch
+        {
+            TodoStatus.NotStarted => "Не начато",
+            TodoStatus.InProgress => "В процессе",
+            TodoStatus.Completed => "Выполнено",
+            TodoStatus.Postponed => "Отложено",
+            TodoStatus.Failed => "Провалено",
+            _ => Status.ToString()
+        };
     }
 
     public string GetDateText()
@@ -68,6 +69,6 @@ class TodoItem
 
     public string GetFullInfo()
     {
-        return $"Текст: {Text}, Статус: {GetStatusText()}, Изменена: {GetDateText()}";
+        return $"Текст: {Text}\nСтатус: {GetStatusText()}\nИзменена: {GetDateText()}";
     }
 }

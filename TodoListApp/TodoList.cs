@@ -41,6 +41,12 @@ class TodoList : IEnumerable<TodoItem>
         return index >= 0 && index < items.Count;
     }
 
+    public void SetStatus(int index, TodoStatus status)
+    {
+        CheckIndex(index);
+        items[index].SetStatus(status);
+    }
+
     public IEnumerator<TodoItem> GetEnumerator()
     {
         for (int i = 0; i < items.Count; i++)
