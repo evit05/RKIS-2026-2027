@@ -127,10 +127,13 @@ class Program
         Console.WriteLine("help - список команд");
         Console.WriteLine("profile - данные пользователя");
         Console.WriteLine("add \"текст\" - добавить задачу");
-        Console.WriteLine("view - показать все задачи");
-	Console.WriteLine("done <индекс> - отметить задачу выполненной");
-	Console.WriteLine("delete <индекс> - удалить задачу");
-	Console.WriteLine("update <индекс> \"новый тест\" - изменить задачу");
+        Console.WriteLine("add --multiline (-m) - многострочная задача, конец ввода: !end");
+        Console.WriteLine("view - показать тексты задач");
+        Console.WriteLine("view флаги: --index (-i), --status (-s), --update-date (-d), --all (-a), можно -is");
+        Console.WriteLine("read <индекс> - показать задачу полностью");
+        Console.WriteLine("done <индекс> - отметить выполненной");
+        Console.WriteLine("delete <индекс> - удалить задачу");
+        Console.WriteLine("update <индекс> \"текст\" - изменить задачу");
         Console.WriteLine("exit - выход");
     }
 
