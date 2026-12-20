@@ -51,6 +51,11 @@ class TodoList
         return items[index];
     }
 
+    public bool IsValidIndex(int index)
+    {
+        return index >= 0 && index < count;
+    }
+
     public void View(bool showIndex, bool showDone, bool showDate)
     {
         if (count == 0)
