@@ -28,6 +28,10 @@ while (true)
     {
         break;
     }
+    else if (input == "profile")
+    {
+        Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+    }
     else
     {
         Console.WriteLine("Неизвестная команда. Введите help");
