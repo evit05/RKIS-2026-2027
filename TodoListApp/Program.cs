@@ -2,12 +2,44 @@
 {
     private const string Prompt = "> ";
     private const int MinBirthYear = 1900;
+    private const string DataDirName = "data";
+    private const string ProfileFileName = "profile.txt";
+    private const string TodoFileName = "todo.csv";
+
+    public static readonly string DataDirPath =
+        Path.Combine(Directory.GetCurrentDirectory(), DataDirName);
+    public static readonly string ProfileFilePath = Path.Combine(DataDirPath, ProfileFileName);
+    public static readonly string TodoFilePath = Path.Combine(DataDirPath, TodoFileName);
 
     static void Main()
     {
         Console.WriteLine("Работу выполнили два аккаунта Ушакова");
-        Profile profile = ReadProfile();
-        TodoList todoList = new TodoList();
+
+        FileManager.EnsureDataDirectory(DataDirPath);
+        if (!File.Exists(ProfileFilePath))
+        {
+            File.WriteAllText(ProfileFilePath, "");
+        }
+        if (!File.Exists(TodoFilePath))
+        {
+            File.WriteAllText(TodoFilePath, "");
+        }
+
+        Profile? savedProfile = FileManager.LoadProfile(ProfileFilePath);
+        Profile profile;
+        if (savedProfile != null)
+        {
+            profile = savedProfile;
+            Console.WriteLine($"Загружен пользователь {profile.GetInfo()}");
+        }
+        else
+        {
+            profile = ReadProfile();
+            FileManager.SaveProfile(profile, ProfileFilePath);
+        }
+
+        TodoList todoList = FileManager.LoadTodos(TodoFilePath);
+        Console.WriteLine($"Загружено задач: {todoList.Count}");
         Console.WriteLine("Введите help, чтобы увидеть список команд");
 
         while (true)
