@@ -12,7 +12,7 @@ class UpdateCommand : ICommand
             return;
         }
 
-        TodoList.GetItem(Index).UpdateText(NewText);
+        TodoList[Index].UpdateText(NewText);
 	FileManager.SaveTodos(TodoList, Program.TodoFilePath);
         Console.WriteLine("Задача обновлена");
     }

@@ -12,6 +12,6 @@ class ReadCommand : ICommand
         }
 
         Console.WriteLine($"Задача {Index}:");
-        Console.WriteLine(TodoList.GetItem(Index).GetFullInfo());
+        Console.WriteLine(TodoList[Index].GetFullInfo());
     }
 }

@@ -1,64 +1,62 @@
-class TodoList
+using System.Collections;
+
+class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
-    private const int ExpandFactor = 2;
     private const int IndexWidth = 6;
     private const int TextWidth = 33;
     private const int StatusWidth = 14;
     private const int DateWidth = 16;
     private const string ColumnSeparator = " | ";
 
-    private TodoItem[] items = new TodoItem[InitialCapacity];
-    private int count;
+    private List<TodoItem> items = new List<TodoItem>();
 
     public int Count
     {
-        get { return count; }
+        get { return items.Count; }
+    }
+
+    public TodoItem this[int index]
+    {
+        get
+        {
+            CheckIndex(index);
+            return items[index];
+        }
     }
 
     public void Add(TodoItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-
-        if (count == items.Length)
-        {
-            IncreaseArray(items, item);
-        }
-        else
-        {
-            items[count] = item;
-        }
-
-        count++;
+        items.Add(item);
     }
 
     public void Delete(int index)
     {
         CheckIndex(index);
-
-        for (int i = index; i < count - 1; i++)
-        {
-            items[i] = items[i + 1];
-        }
-
-        count--;
-        items[count] = null!;
-    }
-
-    public TodoItem GetItem(int index)
-    {
-        CheckIndex(index);
-        return items[index];
+        items.RemoveAt(index);
     }
 
     public bool IsValidIndex(int index)
     {
-        return index >= 0 && index < count;
+        return index >= 0 && index < items.Count;
+    }
+
+    public IEnumerator<TodoItem> GetEnumerator()
+    {
+        for (int i = 0; i < items.Count; i++)
+        {
+            yield return items[i];
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {
-        if (count == 0)
+        if (items.Count == 0)
         {
             Console.WriteLine("Список задач пуст");
             return;
@@ -69,30 +67,19 @@ class TodoList
         Console.WriteLine(header);
         Console.WriteLine(new string('-', header.Length));
 
-        for (int i = 0; i < count; i++)
+        int index = 0;
+        foreach (TodoItem item in this)
         {
-            TodoItem item = items[i];
-            string row = BuildRow(i.ToString(), item.GetShortText(), item.GetStatusText(),
+            string row = BuildRow(index.ToString(), item.GetShortText(), item.GetStatusText(),
                 item.GetDateText(), showIndex, showDone, showDate);
             Console.WriteLine(row);
+            index++;
         }
-    }
-
-    private void IncreaseArray(TodoItem[] oldItems, TodoItem item)
-    {
-        TodoItem[] newItems = new TodoItem[oldItems.Length * ExpandFactor];
-        for (int i = 0; i < count; i++)
-        {
-            newItems[i] = oldItems[i];
-        }
-
-        newItems[count] = item;
-        items = newItems;
     }
 
     private void CheckIndex(int index)
     {
-        if (index < 0 || index >= count)
+        if (!IsValidIndex(index))
         {
             throw new ArgumentOutOfRangeException(nameof(index));
         }

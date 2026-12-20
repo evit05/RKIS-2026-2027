@@ -49,7 +49,7 @@ static class FileManager
         string[] lines = new string[todos.Count];
         for (int i = 0; i < todos.Count; i++)
         {
-            TodoItem item = todos.GetItem(i);
+            TodoItem item = todos[i];
             string isDone = item.IsDone ? "true" : "false";
             string date = item.LastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture);
             lines[i] = $"{i}{CsvSeparator}{EscapeCsv(item.Text)}{CsvSeparator}{isDone}{CsvSeparator}{date}";
