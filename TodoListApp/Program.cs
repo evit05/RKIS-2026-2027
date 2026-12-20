@@ -7,6 +7,7 @@
     private const string DoneText = "сделано";
     private const string NotDoneText = "не сделано";
     private const string DateFormat = "dd.MM.yyyy HH:mm";
+    private const string DoneCommand = "done";
 
     private const string HelpCommand = "help";
     private const string ProfileCommand = "profile";
@@ -67,6 +68,9 @@
             case ViewCommand:
                 ViewTodos();
                 break;
+	    case DoneCommand:
+                DoneTodo(arguments);
+                break;
             default:
                 Console.WriteLine("Неизвестная команда. Введите help");
                 break;
@@ -92,6 +96,7 @@
         Console.WriteLine("profile - данные пользователя");
         Console.WriteLine("add \"текст\" - добавить задачу");
         Console.WriteLine("view - показать все задачи");
+	Console.WriteLine("done <индекс> - отметить задачу выполненной");
         Console.WriteLine("exit - выход");
     }
 
@@ -128,6 +133,29 @@
             string statusText = statuses[i] ? DoneText : NotDoneText;
             Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
         }
+    }
+
+    static void DoneTodo(string arguments)
+    {
+        if (!TryParseIndex(arguments, out int index))
+        {
+            return;
+        }
+
+        statuses[index] = true;
+        dates[index] = DateTime.Now;
+        Console.WriteLine("Задача отмечена выполненной");
+    }
+
+    static bool TryParseIndex(string text, out int index)
+    {
+        if (int.TryParse(text, out index) && index >= 0 && index < todoCount)
+        {
+            return true;
+        }
+
+        Console.WriteLine("Неверный индекс задачи");
+        return false;
     }
 
     static void ExpandArrays()
