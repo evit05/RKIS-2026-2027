@@ -89,7 +89,7 @@ class Program
                 AddTodo(arguments);
                 break;
             case ViewCommand:
-                ViewTodos();
+                ViewTodos(arguments);
                 break;
 	    case DoneCommand:
                 DoneTodo(arguments);
@@ -189,7 +189,7 @@ class Program
 
             if (builder.Length > 0)
             {
-                builder.Append('	');
+                builder.Append(' ');
             }
             builder.Append(line);
         }
@@ -198,13 +198,66 @@ class Program
         return result == "" ? null : result;
     }
 
-    static void ViewTodos()
+    static void ViewTodos(string arguments)
     {
+        bool showAll = HasFlag(arguments, AllFlag, AllShortFlag);
+        bool showIndex = showAll || HasFlag(arguments, IndexFlag, IndexShortFlag);
+        bool showStatus = showAll || HasFlag(arguments, StatusFlag, StatusShortFlag);
+        bool showDate = showAll || HasFlag(arguments, DateFlag, DateShortFlag);
+
+        if (todoCount == 0)
+        {
+            Console.WriteLine("Список задач пуст");
+            return;
+        }
+
+        string header = BuildRow("Индекс", "Задача", "Статус", "Обновлено",
+            showIndex, showStatus, showDate);
+        Console.WriteLine(header);
+        Console.WriteLine(new string('-', header.Length));
+
         for (int i = 0; i < todoCount; i++)
         {
             string statusText = statuses[i] ? DoneText : NotDoneText;
-            Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
+            string row = BuildRow(i.ToString(), ShortenText(todos[i]), statusText,
+                dates[i].ToString(DateFormat), showIndex, showStatus, showDate);
+            Console.WriteLine(row);
         }
+    }
+
+    static string BuildRow(string index, string text, string status, string date,
+        bool showIndex, bool showStatus, bool showDate)
+    {
+        string row = "";
+
+        if (showIndex)
+        {
+            row += index.PadRight(IndexWidth) + ColumnSeparator;
+        }
+
+        row += text.PadRight(TextWidth);
+
+        if (showStatus)
+        {
+            row += ColumnSeparator + status.PadRight(StatusWidth);
+        }
+
+        if (showDate)
+        {
+            row += ColumnSeparator + date.PadRight(DateWidth);
+        }
+
+        return row;
+    }
+
+    static string ShortenText(string text)
+    {
+        string singleLine = text.Replace(' ', ' ');
+        if (singleLine.Length > MaxViewLength)
+        {
+            return singleLine.Substring(0, MaxViewLength) + "...";
+        }
+        return singleLine;
     }
 
     static void DoneTodo(string arguments)
