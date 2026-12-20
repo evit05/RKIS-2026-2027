@@ -4,6 +4,9 @@
     private const int ExpandFactor = 2;
     private const char QuoteChar = '"';
     private const string Prompt = "> ";
+    private const string DoneText = "сделано";
+    private const string NotDoneText = "не сделано";
+    private const string DateFormat = "dd.MM.yyyy HH:mm";
 
     private const string HelpCommand = "help";
     private const string ProfileCommand = "profile";
@@ -16,11 +19,13 @@
     private static int birthYear;
 
     private static string[] todos = new string[InitialCapacity];
+    private static bool[] statuses = new bool[InitialCapacity];
+    private static DateTime[] dates = new DateTime[InitialCapacity];
     private static int todoCount;
 
     static void Main()
     {
-        Console.WriteLine("Работу выполнили два аккаунта Ушакова");
+        Console.WriteLine("Работу выполнили Иванов и Петров");
         ReadProfile();
         Console.WriteLine("Введите help, чтобы увидеть список команд");
 
@@ -110,6 +115,8 @@
         }
 
         todos[todoCount] = text;
+        statuses[todoCount] = false;
+        dates[todoCount] = DateTime.Now;
         todoCount++;
         Console.WriteLine("Задача добавлена");
     }
@@ -118,18 +125,28 @@
     {
         for (int i = 0; i < todoCount; i++)
         {
-            Console.WriteLine($"{i} {todos[i]}");
+            string statusText = statuses[i] ? DoneText : NotDoneText;
+            Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
         }
     }
 
     static void ExpandArrays()
     {
-        string[] newTodos = new string[todos.Length * ExpandFactor];
+        int newSize = todos.Length * ExpandFactor;
+        string[] newTodos = new string[newSize];
+        bool[] newStatuses = new bool[newSize];
+        DateTime[] newDates = new DateTime[newSize];
+
         for (int i = 0; i < todoCount; i++)
         {
             newTodos[i] = todos[i];
+            newStatuses[i] = statuses[i];
+            newDates[i] = dates[i];
         }
+
         todos = newTodos;
+        statuses = newStatuses;
+        dates = newDates;
     }
 
     static string? ExtractQuotedText(string text)
