@@ -7,9 +7,9 @@ static class CommandParser
     private const string AddName = "add";
     private const string ViewName = "view";
     private const string ReadName = "read";
-    private const string DoneName = "done";
     private const string DeleteName = "delete";
     private const string UpdateName = "update";
+    private const string StatusName = "status";
     private const string ExitName = "exit";
 
     private const string MultilineFlag = "--multiline";
@@ -44,12 +44,12 @@ static class CommandParser
                 return ParseView(arguments, todoList);
             case ReadName:
                 return ParseRead(arguments, todoList);
-            case DoneName:
-                return ParseDone(arguments, todoList);
             case DeleteName:
                 return ParseDelete(arguments, todoList);
             case UpdateName:
                 return ParseUpdate(arguments, todoList);
+	    case StatusName:
+                return ParseStatus(arguments, todoList);
             default:
                 return CreateError("Неизвестная команда. Введите help");
         }
@@ -98,15 +98,6 @@ static class CommandParser
         return new ReadCommand { TodoList = todoList, Index = index };
     }
 
-    private static ICommand ParseDone(string arguments, TodoList todoList)
-    {
-        if (!int.TryParse(arguments.Trim(), out int index))
-        {
-            return CreateError("Формат: done <индекс>");
-        }
-
-        return new DoneCommand { TodoList = todoList, Index = index };
-    }
 
     private static ICommand ParseDelete(string arguments, TodoList todoList)
     {
@@ -129,6 +120,34 @@ static class CommandParser
         }
 
         return new UpdateCommand { TodoList = todoList, Index = index, NewText = newText };
+    }
+
+    private static ICommand ParseStatus(string arguments, TodoList todoList)
+    {
+        string format = "Формат: status <индекс> <notstarted|inprogress|completed|postponed|failed>";
+        string[] parts = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length != 2)
+        {
+            return CreateError(format);
+        }
+
+        if (!int.TryParse(parts[0], out int index))
+        {
+            return CreateError(format);
+        }
+
+        if (!Enum.TryParse<TodoStatus>(parts[1], true, out TodoStatus status))
+        {
+            return CreateError(format);
+        }
+
+        if (!Enum.IsDefined(status))
+        {
+            return CreateError(format);
+        }
+
+        return new StatusCommand { TodoList = todoList, Index = index, Status = status };
     }
 
     private static ErrorCommand CreateError(string message)
