@@ -15,3 +15,11 @@ update(обновление задачи)
 read(чтение задач)
 
 теперь объектно-ориентированная: классы TodoItem, TodoList, Profile в отдельных файлах, команда profile выводит данные через Profile.GetInfo()
+
+Ввод пользователя обрабатывается через интерфейс ICommand.
+Для каждой команды создан отдельный класс (AddCommand, ViewCommand,
+ReadCommand, DoneCommand, DeleteCommand, UpdateCommand, ProfileCommand,
+HelpCommand, ExitCommand, ErrorCommand).
+Статический класс CommandParser разбирает строку, создаёт нужную команду
+и передаёт ей TodoList или Profile.
+Main читает строку, вызывает CommandParser.Parse() и выполняет Execute().
