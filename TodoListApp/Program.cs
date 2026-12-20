@@ -8,6 +8,7 @@
     private const string NotDoneText = "не сделано";
     private const string DateFormat = "dd.MM.yyyy HH:mm";
     private const string DoneCommand = "done";
+    private const string DeleteCommand = "delete";
 
     private const string HelpCommand = "help";
     private const string ProfileCommand = "profile";
@@ -71,6 +72,9 @@
 	    case DoneCommand:
                 DoneTodo(arguments);
                 break;
+	    case DeleteCommand:
+                DeleteTodo(arguments);
+                break;
             default:
                 Console.WriteLine("Неизвестная команда. Введите help");
                 break;
@@ -97,6 +101,7 @@
         Console.WriteLine("add \"текст\" - добавить задачу");
         Console.WriteLine("view - показать все задачи");
 	Console.WriteLine("done <индекс> - отметить задачу выполненной");
+	Console.WriteLine("delete <индекс> - удалить задачу");
         Console.WriteLine("exit - выход");
     }
 
@@ -145,6 +150,27 @@
         statuses[index] = true;
         dates[index] = DateTime.Now;
         Console.WriteLine("Задача отмечена выполненной");
+    }
+
+    static void DeleteTodo(string arguments)
+    {
+        if (!TryParseIndex(arguments, out int index))
+        {
+            return;
+        }
+
+        for (int i = index; i < todoCount - 1; i++)
+        {
+            todos[i] = todos[i + 1];
+            statuses[i] = statuses[i + 1];
+            dates[i] = dates[i + 1];
+        }
+
+        todoCount--;
+        todos[todoCount] = "";
+        statuses[todoCount] = false;
+        dates[todoCount] = default;
+        Console.WriteLine("Задача удалена");
     }
 
     static bool TryParseIndex(string text, out int index)
