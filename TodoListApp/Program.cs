@@ -138,13 +138,29 @@ class Program
 
     static void AddTodo(string arguments)
     {
-        string? text = ExtractQuotedText(arguments);
+        string flagsPart = arguments.Split(QuoteChar)[0];
+        string? text;
+
+        if (HasFlag(flagsPart, MultilineFlag, MultilineShortFlag))
+        {
+            text = ReadMultilineText();
+        }
+        else
+        {
+            text = ExtractQuotedText(arguments);
+        }
+
         if (text == null)
         {
-            Console.WriteLine("Формат: add \"текст задачи\"");
+            Console.WriteLine("Формат: add \"текст задачи\" или add --multiline");
             return;
         }
 
+        AddTodoItem(text);
+    }
+
+    static void AddTodoItem(string text)
+    {
         if (todoCount == todos.Length)
         {
             ExpandArrays();
@@ -155,6 +171,31 @@ class Program
         dates[todoCount] = DateTime.Now;
         todoCount++;
         Console.WriteLine("Задача добавлена");
+    }
+
+    static string? ReadMultilineText()
+    {
+        Console.WriteLine($"Вводите строки задачи, для завершения введите {MultilineEnd}");
+        StringBuilder builder = new StringBuilder();
+
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+            if (line == null || line == MultilineEnd)
+            {
+                break;
+            }
+
+            if (builder.Length > 0)
+            {
+                builder.Append('	');
+            }
+            builder.Append(line);
+        }
+
+        string result = builder.ToString();
+        return result == "" ? null : result;
     }
 
     static void ViewTodos()
