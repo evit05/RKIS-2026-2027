@@ -19,6 +19,7 @@ class AddCommand : ICommand
         }
 
         TodoList.Add(new TodoItem(text));
+	FileManager.SaveTodos(TodoList, Program.TodoFilePath);
         Console.WriteLine("Задача добавлена");
     }
 

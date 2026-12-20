@@ -12,6 +12,7 @@ class DeleteCommand : ICommand
         }
 
         TodoList.Delete(Index);
+	FileManager.SaveTodos(TodoList, Program.TodoFilePath);
         Console.WriteLine("Задача удалена");
     }
 }

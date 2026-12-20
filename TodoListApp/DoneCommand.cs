@@ -12,6 +12,7 @@ class DoneCommand : ICommand
         }
 
         TodoList.GetItem(Index).MarkDone();
+	FileManager.SaveTodos(TodoList, Program.TodoFilePath);
         Console.WriteLine("Задача отмечена выполненной");
     }
 }
