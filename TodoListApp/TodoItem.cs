@@ -18,6 +18,15 @@ class TodoItem
         LastUpdate = DateTime.Now;
     }
 
+    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        Text = text;
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
+    }
+
     public void MarkDone()
     {
         IsDone = true;
